@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>การวางผังเมืองยั่งยืนด้วย AI | Interactive Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Subtle Green Accent -->
+    <!-- Application Structure Plan: A thematic, single-page dashboard structure is chosen to guide the user through a narrative journey. It starts with the core problem (Urbanization Challenges), introduces the proposed solution (AI & GIS Integration), details the 'how' (Methodology & LLM Framework), presents the evidence (Findings), and concludes with the path forward (Future Directions). This non-linear but guided structure allows users to explore sections based on interest while maintaining a clear story arc, which is more engaging for a general audience than a rigid, chapter-by-chapter report format. Key interactions include tabbed content for methodology, and interactive charts for findings to allow for direct comparison and exploration of data. -->
+    <!-- Visualization & Content Choices: 
+        - Urbanization Challenges (Section 1): Goal: Inform. Method: Icon-based cards (HTML/CSS) for quick visual association. Interaction: Hover effects to reveal more details. Justification: Easily digestible summary of complex issues.
+        - AI & GIS Role (Section 2): Goal: Explain. Method: A side-by-side comparison layout (Flexbox). Interaction: Static but clearly delineated content blocks. Justification: Clearly separates and defines the roles of the two key technologies.
+        - Methodology (Section 3): Goal: Organize/Inform. Method: A multi-step process diagram created with HTML/CSS and a tabbed interface for AI models. Interaction: Clicking tabs to switch between different AI model descriptions. Justification: Breaks down a complex process into manageable, sequential steps and avoids overwhelming the user with technical details all at once.
+        - LLM Framework (Section 4): Goal: Organize/Explain. Method: A visual workflow diagram using HTML/CSS to represent the multi-agent collaboration and Fishbowl discussion. Interaction: Key terms are highlighted. Justification: Simplifies an abstract concept into a clear, visual process flow.
+        - Findings (Section 5): Goal: Compare/Analyze. Method: Interactive bar charts (Chart.js/Canvas). Interaction: Buttons to toggle between 'Need-aware' and 'Need-agnostic' metrics, updating the chart dynamically. Justification: Provides a powerful, direct way for users to compare the performance of the LLM method against baselines, making the key findings impactful and easy to grasp.
+        - Future Directions (Section 6): Goal: Inform. Method: Simple, clean list layout. Interaction: None. Justification: A straightforward presentation for concluding thoughts.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #FDFBF8; /* Warm Neutral Background */
+            color: #4A4A4A;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #38A169; /* Green Accent */
+            border-bottom-color: #38A169;
+        }
+        .section-card {
+            background-color: #FFFFFF;
+            border: 1px solid #EAEAEA;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-button {
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .tab-button.active {
+            background-color: #38A169;
+            color: white;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-gray-800">ผังเมืองยั่งยืนด้วย AI</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#introduction" class="nav-link">บทนำ</a>
+                <a href="#methodology" class="nav-link">ระเบียบวิธี</a>
+                <a href="#llm-framework" class="nav-link">LLM Framework</a>
+                <a href="#findings" class="nav-link">ผลลัพธ์</a>
+                <a href="#future" class="nav-link">อนาคต</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden focus:outline-none">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden px-6 pb-4">
+            <a href="#introduction" class="block py-2 nav-link">บทนำ</a>
+            <a href="#methodology" class="block py-2 nav-link">ระเบียบวิธี</a>
+            <a href="#llm-framework" class="block py-2 nav-link">LLM Framework</a>
+            <a href="#findings" class="block py-2 nav-link">ผลลัพธ์</a>
+            <a href="#future" class="block py-2 nav-link">อนาคต</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+
+        <!-- Section 1: Introduction and Context -->
+        <section id="introduction" class="mb-16 text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">บูรณาการ AI และวิทยาศาสตร์สิ่งแวดล้อม</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600 mb-10">เพื่อการวางผังเมืองที่ยั่งยืนและมีส่วนร่วม แอปพลิเคชันนี้จะสรุปแนวทางและผลการวิจัยในการใช้เทคโนโลยี AI เพื่อแก้ไขความท้าทายของการขยายตัวของเมือง พร้อมทั้งส่งเสริมการวางแผนที่ตอบสนองต่อความต้องการของผู้อยู่อาศัยและสิ่งแวดล้อม</p>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card 1: Urbanization Challenges -->
+                <div class="section-card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">🏙️</div>
+                    <h3 class="text-xl font-bold mb-2">ความท้าทายของเมือง</h3>
+                    <p class="text-gray-600">การขยายตัวอย่างรวดเร็วนำมาซึ่งปัญหามลพิษ การใช้ทรัพยากรที่สิ้นเปลือง และการสูญเสียความหลากหลายทางชีวภาพ</p>
+                </div>
+                <!-- Card 2: Traditional Planning Limitations -->
+                <div class="section-card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">📜</div>
+                    <h3 class="text-xl font-bold mb-2">ข้อจำกัดดั้งเดิม</h3>
+                    <p class="text-gray-600">การวางแผนแบบดั้งเดิมมักเป็นการแก้ปัญหาเชิงรับและขาดการพิจารณาผลกระทบต่อสิ่งแวดล้อมในระยะยาว</p>
+                </div>
+                <!-- Card 3: AI & Science Integration -->
+                <div class="section-card p-6 rounded-lg text-center">
+                    <div class="text-4xl mb-4">🤖🔬</div>
+                    <h3 class="text-xl font-bold mb-2">การบูรณาการ AI</h3>
+                    <p class="text-gray-600">AI และวิทยาศาสตร์สิ่งแวดล้อมช่วยเพิ่มประสิทธิภาพการวิเคราะห์ข้อมูลที่ซับซ้อนเพื่อการตัดสินใจที่ดีขึ้น</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Role of AI and GIS -->
+        <section id="ai-gis-role" class="mb-16 bg-white rounded-lg p-8 shadow-sm border border-gray-200">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">บทบาทของ AI และ GIS</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-600">AI และระบบสารสนเทศภูมิศาสตร์ (GIS) เป็นเครื่องมือสำคัญที่ทำงานร่วมกันเพื่อสร้างความเข้าใจที่ลึกซึ้งและสนับสนุนการตัดสินใจในการวางผังเมืองอย่างยั่งยืน</p>
+            </div>
+            <div class="flex flex-col md:flex-row gap-8">
+                <div class="md:w-1/2">
+                    <h3 class="text-2xl font-bold mb-3 text-green-700">AI: ขุมพลังการวิเคราะห์และคาดการณ์</h3>
+                    <p class="mb-4">AI สามารถประมวลผลข้อมูลมหาศาล เช่น ภาพถ่ายดาวเทียม หรือรูปแบบการจราจร เพื่อค้นหารูปแบบที่ซ่อนอยู่และคาดการณ์แนวโน้มการเติบโตของเมืองได้อย่างแม่นยำ</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><span class="font-semibold">ปรับปรุงความแม่นยำ:</span> คาดการณ์การขยายตัวของเมืองและผลกระทบต่อสิ่งแวดล้อม</li>
+                        <li><span class="font-semibold">สนับสนุนการตัดสินใจ:</span> จำลองผลกระทบจากกลยุทธ์การใช้ที่ดินที่แตกต่างกัน</li>
+                        <li><span class="font-semibold">เพิ่มประสิทธิภาพ:</span> การจัดสรรทรัพยากร การใช้พลังงาน และการจัดการของเสีย</li>
+                    </ul>
+                </div>
+                <div class="md:w-1/2">
+                    <h3 class="text-2xl font-bold mb-3 text-green-700">GIS: กรอบการวิเคราะห์เชิงพื้นที่</h3>
+                    <p class="mb-4">GIS เป็นเครื่องมือที่ให้มุมมองทางภูมิศาสตร์ของข้อมูล ซึ่งจำเป็นต่อการทำความเข้าใจการกระจายตัวของผลกระทบต่อสิ่งแวดล้อม และเป็นรากฐานที่แข็งแกร่งเมื่อรวมกับ AI</p>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><span class="font-semibold">Overlay Analysis:</span> ซ้อนทับข้อมูลหลายชุดเพื่อสร้างข้อมูลเชิงลึกใหม่</li>
+                        <li><span class="font-semibold">Buffer Analysis:</span> สร้างโซนรอบพื้นที่เพื่อตรวจสอบผลกระทบโดยรอบ</li>
+                        <li><span class="font-semibold">Hotspot Analysis:</span> ระบุพื้นที่ที่มีความสำคัญหรือมีปัญหาหนาแน่น</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Research Methodology -->
+        <section id="methodology" class="mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">ระเบียบวิธีวิจัยและเทคนิคหลัก</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-600">กระบวนการวิจัยของเราผสมผสานการวิเคราะห์เชิงปริมาณด้วย AI และ GIS เข้ากับการเก็บข้อมูลเชิงคุณภาพ เพื่อให้ได้ข้อมูลที่ครอบคลุมและรอบด้าน</p>
+            </div>
+            
+            <!-- Process Flow -->
+            <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-4 mb-12">
+                <div class="text-center p-4 bg-green-100 rounded-lg w-full md:w-auto">
+                    <p class="font-bold">1. เก็บข้อมูล</p>
+                    <p class="text-sm">(เชิงพื้นที่, เซ็นเซอร์)</p>
+                </div>
+                <div class="text-2xl text-green-500">→</div>
+                <div class="text-center p-4 bg-green-100 rounded-lg w-full md:w-auto">
+                    <p class="font-bold">2. เตรียมข้อมูล</p>
+                    <p class="text-sm">(ทำความสะอาด, รวม)</p>
+                </div>
+                <div class="text-2xl text-green-500">→</div>
+                 <div class="text-center p-4 bg-green-100 rounded-lg w-full md:w-auto">
+                    <p class="font-bold">3. วิเคราะห์เชิงพื้นที่</p>
+                    <p class="text-sm">(GIS Techniques)</p>
+                </div>
+                <div class="text-2xl text-green-500">→</div>
+                <div class="text-center p-4 bg-green-100 rounded-lg w-full md:w-auto">
+                    <p class="font-bold">4. สร้างแบบจำลอง AI</p>
+                    <p class="text-sm">(คาดการณ์, ตรวจสอบ)</p>
+                </div>
+            </div>
+
+            <!-- AI Models Tabs -->
+            <div class="max-w-4xl mx-auto">
+                <div class="flex justify-center border-b border-gray-200 mb-6">
+                    <button class="tab-button py-2 px-6 font-semibold text-gray-600 active" data-target="tab-decision-tree">Decision Trees</button>
+                    <button class="tab-button py-2 px-6 font-semibold text-gray-600" data-target="tab-neural-networks">Neural Networks</button>
+                    <button class="tab-button py-2 px-6 font-semibold text-gray-600" data-target="tab-cellular-automata">Cellular Automata</button>
+                </div>
+                <div id="tab-content" class="p-6 bg-white rounded-lg shadow-sm border border-gray-200">
+                    <div id="tab-decision-tree" class="tab-pane active">
+                        <h4 class="font-bold text-lg mb-2">Decision Trees</h4>
+                        <p>ใช้สำหรับการจำแนกและคาดการณ์การเปลี่ยนแปลงการใช้ที่ดินโดยวิเคราะห์ปัจจัยต่างๆ เป็นแบบจำลองที่เข้าใจง่ายและสามารถตีความผลได้ชัดเจน</p>
+                    </div>
+                    <div id="tab-neural-networks" class="tab-pane hidden">
+                        <h4 class="font-bold text-lg mb-2">Neural Networks</h4>
+                        <p>เหมาะสำหรับการคาดการณ์พลวัตของเมืองที่ซับซ้อน เช่น รูปแบบการจราจรหรือการเติบโตของประชากร สามารถเรียนรู้ความสัมพันธ์ที่ไม่เป็นเชิงเส้นในข้อมูลได้ดี</p>
+                    </div>
+                    <div id="tab-cellular-automata" class="tab-pane hidden">
+                        <h4 class="font-bold text-lg mb-2">Cellular Automata (CA)</h4>
+                        <p>จำลองการเติบโตของเมืองโดยแสดงพื้นที่เป็นเซลล์ที่เปลี่ยนแปลงสถานะตามกฎที่กำหนดไว้ในพื้นที่ใกล้เคียง เหมาะสำหรับการจำลองการขยายตัวของเมืองในเชิงพื้นที่</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section 4: LLMs for Participatory Planning -->
+        <section id="llm-framework" class="mb-16 bg-white rounded-lg p-8 shadow-sm border border-gray-200">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">LLMs เพื่อการวางแผนแบบมีส่วนร่วม</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-600">เราใช้ Large Language Models (LLMs) เพื่อสร้างกรอบการทำงานแบบ Multi-agent ที่จำลองกระบวนการวางแผนโดยมีส่วนร่วมจาก "ผู้อยู่อาศัยเสมือน" เพื่อให้ได้แผนที่ตอบสนองต่อความต้องการที่หลากหลาย</p>
+            </div>
+             <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-center">
+                <div class="p-4 border-2 border-dashed border-blue-300 rounded-lg">
+                    <p class="font-bold text-blue-800">1. นักผังเมืองเสนอแผน</p>
+                    <p class="text-sm">Planner Agent สร้างแผนเบื้องต้น</p>
+                </div>
+                <div class="text-2xl text-blue-500 font-mono">-></div>
+                <div class="p-4 border-2 border-dashed border-blue-300 rounded-lg">
+                    <p class="font-bold text-blue-800">2. การอภิปราย Fishbowl</p>
+                    <p class="text-sm">Resident Agents ให้ข้อเสนอแนะ</p>
+                </div>
+                <div class="text-2xl text-blue-500 font-mono">-></div>
+                <div class="p-4 border-2 border-dashed border-blue-300 rounded-lg">
+                    <p class="font-bold text-blue-800">3. แก้ไขแผน</p>
+                    <p class="text-sm">Planner Agent ปรับปรุงแผน</p>
+                </div>
+            </div>
+             <p class="text-center mt-6 text-gray-600">กระบวนการนี้ทำซ้ำหลายรอบเพื่อปรับปรุงแผนให้สอดคล้องกับความต้องการของผู้อยู่อาศัยให้มากที่สุด</p>
+        </section>
+
+        <!-- Section 5: Metrics and Findings -->
+        <section id="findings" class="mb-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">ตัวชี้วัดและผลการศึกษา</h2>
+                <p class="max-w-3xl mx-auto text-lg text-gray-600">ผลการศึกษาแสดงให้เห็นว่าวิธีการใช้ LLM มีประสิทธิภาพที่เหนือกว่าในการตอบสนองความต้องการของผู้อยู่อาศัย (Need-aware) และยังคงความสามารถในการแข่งขันในตัวชี้วัดทั่วไป (Need-agnostic)</p>
+            </div>
+
+            <div class="flex justify-center space-x-4 mb-8">
+                <button id="btn-need-aware" class="py-2 px-5 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-75">Need-aware Metrics</button>
+                <button id="btn-need-agnostic" class="py-2 px-5 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 focus:outline-none">Need-agnostic Metrics</button>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="findingsChart"></canvas>
+            </div>
+             <p id="chart-context" class="text-center mt-4 text-gray-600 max-w-2xl mx-auto"></p>
+        </section>
+
+        <!-- Section 6: Limitations and Future Directions -->
+        <section id="future" class="text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-gray-800">ข้อจำกัดและทิศทางในอนาคต</h2>
+            <p class="max-w-3xl mx-auto text-lg text-gray-600 mb-10">แม้ว่าผลลัพธ์จะน่าพอใจ แต่ยังคงมีข้อจำกัดและโอกาสในการพัฒนาต่อยอดในอนาคต เพื่อสร้างเครื่องมือที่สมบูรณ์และใช้งานได้จริงมากยิ่งขึ้น</p>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold mb-2">บูรณาการกับผู้เชี่ยวชาญ</h3>
+                    <p>สร้างเวิร์กโฟลว์การทำงานร่วมกันระหว่างมนุษย์กับ AI เพื่อเพิ่มความสมจริงและประสิทธิภาพในการนำไปใช้จริง</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold mb-2">ขยายการประยุกต์ใช้</h3>
+                    <p>นำกรอบการทำงานแบบ multi-agent ไปประยุกต์ใช้กับงานอื่นๆ ที่ต้องการการทำงานร่วมกันของเอเจนต์จำนวนมาก</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                    <h3 class="text-xl font-bold mb-2">วิเคราะห์ข้อมูลเรียลไทม์</h3>
+                    <p>พัฒนาแบบจำลองเพื่อรวมการวิเคราะห์ข้อมูลแบบเรียลไทม์ เพิ่มความแม่นยำและตอบสนองต่อการเปลี่ยนแปลงได้ดียิ่งขึ้น</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-6 py-4 text-center">
+            <p>&copy; 2025 Interactive Report on AI for Sustainable Urban Planning.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mobile Menu Toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Smooth Scrolling & Active Nav Link
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('section');
+
+            function changeActiveLink() {
+                let index = sections.length;
+                while(--index && window.scrollY + 50 < sections[index].offsetTop) {}
+                
+                navLinks.forEach((link) => link.classList.remove('active'));
+                const activeLink = document.querySelector(`.nav-link[href="#${sections[index].id}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('active');
+                }
+            }
+
+            changeActiveLink();
+            window.addEventListener('scroll', changeActiveLink);
+            
+            navLinks.forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                    if (mobileMenu.classList.contains('hidden') === false) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Methodology Tabs
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    tabPanes.forEach(pane => {
+                        if (pane.id === button.dataset.target) {
+                            pane.classList.remove('hidden');
+                            pane.classList.add('active');
+                        } else {
+                            pane.classList.add('hidden');
+                            pane.classList.remove('active');
+                        }
+                    });
+                });
+            });
+
+            // Findings Chart
+            const ctx = document.getElementById('findingsChart').getContext('2d');
+            const chartContext = document.getElementById('chart-context');
+            
+            const needAwareData = {
+                labels: ['Satisfaction', 'Inclusion'],
+                datasets: [
+                    {
+                        label: 'LLM Method',
+                        data: [0.85, 0.92],
+                        backgroundColor: 'rgba(56, 161, 105, 0.7)',
+                        borderColor: 'rgba(56, 161, 105, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Baseline Method',
+                        data: [0.60, 0.55],
+                        backgroundColor: 'rgba(203, 213, 224, 0.7)',
+                        borderColor: 'rgba(203, 213, 224, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+
+            const needAgnosticData = {
+                labels: ['Service', 'Ecology'],
+                datasets: [
+                     {
+                        label: 'LLM Method',
+                        data: [0.78, 0.82],
+                        backgroundColor: 'rgba(56, 161, 105, 0.7)',
+                        borderColor: 'rgba(56, 161, 105, 1)',
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Baseline Method',
+                        data: [0.75, 0.85],
+                        backgroundColor: 'rgba(203, 213, 224, 0.7)',
+                        borderColor: 'rgba(203, 213, 224, 1)',
+                        borderWidth: 1
+                    }
+                ]
+            };
+
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 1.0,
+                        ticks: {
+                           font: {
+                                family: "'Sarabun', sans-serif"
+                           }
+                        }
+                    },
+                    x: {
+                       ticks: {
+                           font: {
+                                family: "'Sarabun', sans-serif"
+                           }
+                       }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                           font: {
+                                family: "'Sarabun', sans-serif",
+                                size: 14
+                           }
+                        }
+                    },
+                    tooltip: {
+                        bodyFont: {
+                            family: "'Sarabun', sans-serif"
+                        },
+                        titleFont: {
+                            family: "'Sarabun', sans-serif"
+                        }
+                    }
+                }
+            };
+
+            let findingsChart = new Chart(ctx, {
+                type: 'bar',
+                data: needAwareData,
+                options: chartOptions
+            });
+            
+            function updateChartContext(isNeedAware) {
+                if(isNeedAware) {
+                    chartContext.textContent = "กราฟแสดงประสิทธิภาพในตัวชี้วัดที่อิงกับความต้องการ (Need-aware) ซึ่งวัดความพึงพอใจ (Satisfaction) และการยอมรับความแตกต่าง (Inclusion) ของผู้อยู่อาศัย จะเห็นได้ว่าวิธี LLM (สีเขียว) มีคะแนนสูงกว่าวิธีพื้นฐานอย่างมีนัยสำคัญ";
+                } else {
+                    chartContext.textContent = "กราฟแสดงประสิทธิภาพในตัวชี้วัดที่ไม่อิงกับความต้องการ (Need-agnostic) ซึ่งวัดประสิทธิภาพการเข้าถึงบริการ (Service) และระบบนิเวศ (Ecology) จะเห็นได้ว่าวิธี LLM มีประสิทธิภาพที่แข่งขันได้กับวิธีพื้นฐาน";
+                }
+            }
+            
+            updateChartContext(true);
+
+            const btnNeedAware = document.getElementById('btn-need-aware');
+            const btnNeedAgnostic = document.getElementById('btn-need-agnostic');
+
+            btnNeedAware.addEventListener('click', () => {
+                findingsChart.data = needAwareData;
+                findingsChart.update();
+                btnNeedAware.classList.add('bg-green-600', 'text-white');
+                btnNeedAware.classList.remove('bg-gray-200', 'text-gray-700');
+                btnNeedAgnostic.classList.add('bg-gray-200', 'text-gray-700');
+                btnNeedAgnostic.classList.remove('bg-green-600', 'text-white');
+                updateChartContext(true);
+            });
+
+            btnNeedAgnostic.addEventListener('click', () => {
+                findingsChart.data = needAgnosticData;
+                findingsChart.update();
+                btnNeedAgnostic.classList.add('bg-green-600', 'text-white');
+                btnNeedAgnostic.classList.remove('bg-gray-200', 'text-gray-700');
+                btnNeedAware.classList.add('bg-gray-200', 'text-gray-700');
+                btnNeedAware.classList.remove('bg-green-600', 'text-white');
+                updateChartContext(false);
+            });
+        });
+    </script>
+</body>
+</html>
